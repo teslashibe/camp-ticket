@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+
+if [ "$#" -eq 0 ]; then
+    echo 'Usage: run-job SPEC.md [claude options...]' >&2
+    exit 2
+fi
+
+spec=$1
+shift
+if [ ! -f "$spec" ] || [ ! -r "$spec" ] || ! grep -q '[^[:space:]]' < "$spec"; then
+    echo 'The job spec must be a readable, nonempty file.' >&2
+    exit 2
+fi
+
+exec claude -p --permission-mode dontAsk \
+    --append-system-prompt 'Execute the job specified on standard input in the current checkout. Follow its scope and delivery instructions. Run its acceptance checks. Report the changes, observed results, and anything blocked.' \
+    "$@" < "$spec"
