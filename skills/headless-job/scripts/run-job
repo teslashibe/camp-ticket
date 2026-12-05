@@ -13,6 +13,14 @@ if [ ! -f "$spec" ] || [ ! -r "$spec" ] || ! grep -q '[^[:space:]]' < "$spec"; t
     exit 2
 fi
 
+if grep -Eq '^## Summary and proposed settings[[:space:]]*$' < "$spec"; then
+    if [ "$#" -gt 0 ]; then
+        echo 'Set launch options in the ticket and confirm them before running.' >&2
+        exit 2
+    fi
+    exec python3 "$(dirname "$0")/make_launch_prompt.py" --run -- "$spec"
+fi
+
 exec claude -p --permission-mode dontAsk \
     --append-system-prompt 'Execute the job specified on standard input in the current checkout. Follow its scope and delivery instructions. Run its acceptance checks. Report the changes, observed results, and anything blocked.' \
     "$@" < "$spec"

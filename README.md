@@ -1,10 +1,10 @@
 # Headless job
 
-Give Claude Code an engineering task in plain English. The skill inspects the target project and writes a Markdown job spec with the intended behavior, scope, and acceptance checks. When you ask it to run the job, it passes that spec to a fresh `claude -p` process in the target checkout.
+Turn an engineering request into a reviewable ticket, then run the approved work with headless Claude Code. Every ticket uses the same [Markdown template](skills/headless-job/template.md), from the proposed settings through the epic, individual issues, ship order, decisions, and exclusions. [See a filled example](examples/report-export.md).
 
 ## Install
 
-With Claude Code installed and signed in, run these commands from a directory where you keep tools. The last line links the skill into Claude Code for your user account.
+With Python 3.8 or later available and Claude Code installed and signed in, run these commands from a directory where you keep tools. The last line links the skill into Claude Code for your user account.
 
 ```sh
 git clone https://github.com/teslashibe/camp-ticket.git headless-job-source
@@ -20,15 +20,20 @@ Open Claude Code in the project you want to work on and ask:
 
 > /headless-job Spec a CSV export for the reports page. It should export the filtered rows in display order. Save the spec for review.
 
-Once the spec looks right, say “Run that spec.” You can also ask to spec and run a job in one request. The worker prints its result in the terminal.
+The skill saves the draft under `docs/tickets/`, shows the settings and decisions, and records your answers. You can edit the ticket directly. Ask it to file the epic and sub-issues if you use GitHub, or keep the job local.
 
-## Run an existing spec from the shell
+When you ask to launch, the skill shows the exact prompt and Claude command for review. The command uses the ticket's model, effort, Ultracode setting, tool rules, and MCP configuration. Run in the checkout and account recorded in the ticket. The owner can switch to a listed fallback profile if needed.
 
-From the target checkout, pass the spec path to the launcher. This example allows file edits and the test command for a project that uses pytest. Choose the commands that match your spec. Claude Code also applies the permission rules already configured for the project and user.
+## Run a reviewed ticket from the shell
+
+From the target checkout, inspect the prompt and settings before running the worker:
 
 ```sh
-"$HOME/.claude/skills/headless-job/scripts/run-job" ./jobs/report-export.md \
-  --allowedTools 'Read,Glob,Grep,Edit,Write,Bash(python3 -m pytest)'
+skill_dir="$HOME/.claude/skills/headless-job"
+ticket=docs/tickets/YYYY-MM-DD-report-export.md
+python3 "$skill_dir/scripts/make_launch_prompt.py" "$ticket"
+python3 "$skill_dir/scripts/make_launch_prompt.py" "$ticket" --command
+"$skill_dir/scripts/run-job" "$ticket"
 ```
 
-The launcher reads the spec from disk and waits for Claude to finish. Use the final report and the acceptance checks to verify what changed. See [Anthropic’s headless CLI guide](https://code.claude.com/docs/en/headless) for output formats and other CLI options.
+The launcher also accepts an existing plain Markdown spec with additional Claude CLI options. Newly drafted tickets use the full template. [Headless CLI guide](https://code.claude.com/docs/en/headless)

@@ -1,31 +1,58 @@
 ---
 name: headless-job
-description: Turn an engineering request into a runnable Markdown job spec, or execute an existing spec with headless Claude Code. Use when someone asks to spec a job for an agent or run a specified job unattended.
+description: Scope engineering work as a Markdown ticket with proposed Claude settings, a decomposed epic, decisions, and ship order. Use to draft or review a ticket, file its issues on request, or launch the approved job with headless Claude Code.
 ---
 
 # Headless job
 
-## Write the spec
+## Draft the ticket
 
-Work from the target checkout. Read the project instructions and find the entry points, existing behavior, and test commands relevant to the request. The worker starts with a fresh conversation, so put the decisions it needs in the spec itself.
+Inspect the target checkout and the user's request. Check the relevant paths, behavior, existing issues, and acceptance commands. State which evidence you could verify. Use [template.md](template.md) for every ticket, including a one-issue fix. Save it uncommitted at `docs/tickets/YYYY-MM-DD-<slug>.md` unless the user specifies a location.
 
-Use the project's usual spec directory, or `jobs/<short-name>.md` when it has none. A small change can fit in a few paragraphs. For larger jobs, break the work into independently checkable steps and give their dependency order.
+Keep the eight section headings in the template's order. Fill the settings table with all sixteen rows in order and a reason for every proposal. Replace the placeholders and omit the settings confirmation line until the engineer confirms. The first line below the title records the scope, date, and status. Headings and short intro lines have no trailing period.
 
-- **Outcome.** Describe who needs the change, what they should observe, and what currently happens.
-- **Scope and implementation.** Name the relevant paths and interfaces, distinguish proposed files from existing ones, and record compatibility requirements or exclusions that affect implementation.
-- **Acceptance.** Give the exact commands or observable checks, with the result that counts as passing. Say how far to deliver the work. Use local changes as the default.
-- **Handoff.** Record decisions already made. Resolve choices that would change the outcome before launching. Tell the worker what to report if a prerequisite or check is unavailable.
+- **Summary and proposed settings** describes what ships and for whom. Show the same settings table in chat for review.
+- **Why** describes the specific incident, gap, or need. **What exists** names relevant files, interfaces, owners, and access. **Goal** states the observable end result.
+- **Decomposed tickets** starts with one epic and its done condition. Give each shippable slice its own numbered issue with the five subsections in the template. Mark paths in each file tree as `(new)` or `(changed)`. Name any files owned elsewhere.
+- **Ship order** lists every issue once in dependency order. Identify parallel work and the delivery method. End each Ships via cell with `by <root name>` for this job or `by <other owner>` for someone else's work. Before filing, use the local issue ordinals in this table. After filing, use the real issue numbers.
+- **Decisions** gives each question a D-number, a suggested answer, and the reason. Distinguish a proposed answer from a decision the engineer has made. Update the Suggestion cell to the engineer's choice when resolved. If there are no decisions, keep the table header and say so below it.
+- **Out of scope** names the boundaries the worker must respect.
 
-When asked for a draft, return the spec path for review. When given an existing spec, read it and use it directly if it identifies the project, outcome, and checks.
+## Propose Claude settings
 
-## Run the job
+Use a descriptive root name ending in the date. Identify the owner, reviewer, repositories and actual checkout. Specify whether delivery ends at local changes, a PR, merge, or live verification. Name who owns any host-level work. Board may name the team's tracker or be None.
 
-When the user requests execution, launch from the target checkout. Resolve `scripts/run-job` relative to this installed skill. Pass the spec as a separate, quoted path. Include any model or budget the user specified. For permissions, use the project's established rules and grant only the additional tools and commands required for the authorized work.
+Use the local Claude Code runner, harness `claude`, the current authenticated profile, and fallback None for a single-account install. If a team uses multiple accounts, record the chosen profile and standby account, then select and verify the profile through its own tooling before launch. Switching accounts is a separate operator step.
+
+| Work | Model | Effort | Ultracode |
+|---|---|---|---|
+| Bounded fix with clear acceptance checks | opus | medium | off |
+| Multi-slice feature, migration, or cross-repo contract | opus | high | on |
+| Mechanical change such as a rename or docs sync | sonnet | medium | off |
+
+Use an available Claude model alias or ID and a supported effort level. Explain the choice. When Ultracode is on, check that the installed CLI and model support it and include the Workflow tool if the user approves it. Claude Code 2.1.284 or later can set Ultracode and effort independently. [Claude Code model settings](https://code.claude.com/docs/en/model-config#adjust-effort-level)
+
+List the allowed tools as comma-separated Claude permission rules, such as `Read,Glob,Grep,Edit,Write,Bash(npm test)`. Include Read so the worker can open the ticket. Use None for MCP servers by default. If the job needs MCP, enter the path to a local Claude MCP config containing only the approved servers and name those servers in the Reason cell. Keep credentials outside the ticket. Record a user-specified budget in an optional Budget USD row.
+
+## Confirm, review, and file
+
+1. Show the proposed settings and the decision questions. Record the answers. Once settings are confirmed, add `Settings confirmed by <name> on YYYY-MM-DD` below the table.
+2. Give the engineer the file to edit. Reread it after review and preserve their changes. Record what changed and when under the title. If an edit changes a confirmed setting, get confirmation of the new value.
+3. File on request. With GitHub, inspect existing issues first, write each body to a file, and use `gh issue create/edit --body-file`. The epic carries the shared sections and a child checklist. Each child starts with `Part of #<epic>` and carries its five subsections. Link native sub-issues, read back the links, and update the checklist and ship order. Use `### Epic: <title> (<owner>/<repo>#<n>)` and `### <i>. <title> (#<n>)` for filed headings. A local job keeps its draft headings and uses the ticket itself as the source.
+
+## Launch
+
+From the confirmed checkout, generate the prompt and inspect the exact command separately. Resolve the helper path from the installed skill directory.
 
 ```sh
-"$skill_dir/scripts/run-job" "$spec_path"
+python3 "$skill_dir/scripts/make_launch_prompt.py" "$ticket"
+python3 "$skill_dir/scripts/make_launch_prompt.py" "$ticket" --command
 ```
 
-The helper runs Claude Code in print mode. It uses standard input for the spec, keeps the current working directory, and returns Claude's exit status. Additional arguments go to the Claude CLI. A headless worker cannot ask the user for a tool permission, so account for the commands in the acceptance checks before launching.
+Show the exact prompt and launch settings to the engineer. Honor prior explicit approvals. Scope review, issue filing, and launch are separate actions. After prompt approval, reread the ticket and regenerate if it changed. Show any changed prompt or settings before launching.
 
-Wait for the worker, inspect its changes, and check the acceptance criteria. Report the spec path, the outcome, and any failed or unverified check. If the worker stops partway through, inspect what it already changed before deciding whether to retry.
+```sh
+"$skill_dir/scripts/run-job" "$ticket"
+```
+
+The worker runs in the current checkout with the generated prompt on stdin. Wait for it, inspect its changes, and report which acceptance checks passed, failed, or need another person's access. For filed work, link PRs and evidence to their issues. Close an issue once every criterion is met and issue closure is within the approved delivery stage.
