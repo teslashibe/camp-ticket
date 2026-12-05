@@ -16,10 +16,10 @@ Add a CSV download to the reports page. The file should contain the rows the ana
 | Harness | `claude` | Use the installed Claude Code CLI |
 | Profile | Current Claude login | The maintainer has one account |
 | Fallback | None | No second account is configured |
-| Model | `opus` | One bounded change with a known data source |
-| Effort | medium | The expected output is covered by a focused test |
-| Ultracode | off | The change fits in one slice |
-| Allowed tools | `Read,Glob,Grep,Edit,Write,Bash(npm test)` | Read the checkout, edit the owned files, and run the suite |
+| Model | `opus` | Use the default model for this job |
+| Effort | high | Check CSV quoting and row ordering against the acceptance criteria |
+| Ultracode | on | Let Claude use a workflow to implement and verify the export |
+| Allowed tools | `Read,Glob,Grep,Edit,Write,Workflow,Bash(npm test)` | Read the checkout, edit the owned files, run workflows, and execute the tests |
 | MCP servers | None | All inputs are local |
 | Repos and workspace | `reports-app`, repository root | The page and tests share a checkout |
 | Delivery stage | Local changes | The maintainer requested a diff to review |

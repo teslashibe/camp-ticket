@@ -20,7 +20,7 @@ Open Claude Code in the project you want to work on and ask:
 
 > /headless-job Spec a CSV export for the reports page. It should export the filtered rows in display order. Save the spec for review.
 
-The skill saves the draft under `docs/tickets/`, shows the settings and decisions, and records your answers. You can edit the ticket directly. Ask it to file the epic and sub-issues if you use GitHub, or keep the job local.
+New jobs default to **Opus, high effort, and Ultracode on**. The skill saves the draft under `docs/tickets/`, shows the settings and decisions, and records your answers. You can change any of these settings in the ticket before launch. Ask it to file the epic and sub-issues if you use GitHub, or keep the job local.
 
 When you ask to launch, the skill shows the exact prompt and Claude command for review. The command uses the ticket's model, effort, Ultracode setting, tool rules, and MCP configuration. Run in the checkout and account recorded in the ticket. The owner can switch to a listed fallback profile if needed.
 

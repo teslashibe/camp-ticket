@@ -17,8 +17,8 @@
 | Profile | Current Claude login | |
 | Fallback | None | |
 | Model | `opus` | |
-| Effort | medium | |
-| Ultracode | off | |
+| Effort | high | |
+| Ultracode | on | |
 | Allowed tools | <Tool names and command rules this job needs> | |
 | MCP servers | None | |
 | Repos and workspace | <Repository and checkout path> | |

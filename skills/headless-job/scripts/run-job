@@ -21,6 +21,21 @@ if grep -Eq '^## Summary and proposed settings[[:space:]]*$' < "$spec"; then
     exec python3 "$(dirname "$0")/make_launch_prompt.py" --run -- "$spec"
 fi
 
+# For plain specs, explicit CLI options take precedence over these defaults.
+model=opus
+effort=high
+settings='{"ultracode":true}'
+for arg in "$@"; do
+    case "$arg" in
+        --model|--model=*) model='' ;;
+        --effort|--effort=*) effort='' ;;
+        --settings|--settings=*) settings='' ;;
+    esac
+done
+if [ -n "$settings" ]; then set -- --settings "$settings" "$@"; fi
+if [ -n "$effort" ]; then set -- --effort "$effort" "$@"; fi
+if [ -n "$model" ]; then set -- --model "$model" "$@"; fi
+
 exec claude -p --permission-mode dontAsk \
     --append-system-prompt 'Execute the job specified on standard input in the current checkout. Follow its scope and delivery instructions. Run its acceptance checks. Report the changes, observed results, and anything blocked.' \
     "$@" < "$spec"

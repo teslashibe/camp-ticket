@@ -24,15 +24,11 @@ Use a descriptive root name ending in the date. Identify the owner, reviewer, re
 
 Use the local Claude Code runner, harness `claude`, the current authenticated profile, and fallback None for a single-account install. If a team uses multiple accounts, record the chosen profile and standby account, then select and verify the profile through its own tooling before launch. Switching accounts is a separate operator step.
 
-| Work | Model | Effort | Ultracode |
-|---|---|---|---|
-| Bounded fix with clear acceptance checks | opus | medium | off |
-| Multi-slice feature, migration, or cross-repo contract | opus | high | on |
-| Mechanical change such as a rename or docs sync | sonnet | medium | off |
+Propose `opus`, high effort, and Ultracode on for every new ticket. Use the engineer's choices for any settings they override.
 
 Use an available Claude model alias or ID and a supported effort level. Explain the choice. When Ultracode is on, check that the installed CLI and model support it and include the Workflow tool if the user approves it. Claude Code 2.1.284 or later can set Ultracode and effort independently. [Claude Code model settings](https://code.claude.com/docs/en/model-config#adjust-effort-level)
 
-List the allowed tools as comma-separated Claude permission rules, such as `Read,Glob,Grep,Edit,Write,Bash(npm test)`. Include Read so the worker can open the ticket. Use None for MCP servers by default. If the job needs MCP, enter the path to a local Claude MCP config containing only the approved servers and name those servers in the Reason cell. Keep credentials outside the ticket. Record a user-specified budget in an optional Budget USD row.
+List the allowed tools as comma-separated Claude permission rules, such as `Read,Glob,Grep,Edit,Write,Workflow,Bash(npm test)`. Include Read so the worker can open the ticket. Use None for MCP servers by default. If the job needs MCP, enter the path to a local Claude MCP config containing only the approved servers and name those servers in the Reason cell. Keep credentials outside the ticket. Record a user-specified budget in an optional Budget USD row.
 
 ## Confirm, review, and file
 
